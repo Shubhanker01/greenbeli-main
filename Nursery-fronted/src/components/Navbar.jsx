@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
-  Sprout,
   Search,
   ShoppingBag,
   Heart,
@@ -59,6 +58,21 @@ function NavLeafVeins() {
   );
 }
 
+const LOGO_WEBP_URL =
+  "https://mlypmhokprvapvttbnca.supabase.co/storage/v1/object/public/Greenbeli-Images/logo/Untitled%20design.webp";
+const LOGO_PNG_URL =
+  "https://mlypmhokprvapvttbnca.supabase.co/storage/v1/object/public/Greenbeli-Images/Untitled%20Design.png";
+
+/** Renders the GreenBeli logo with WebP preferred and PNG fallback. */
+function BrandLogo({ className }) {
+  return (
+    <picture className="contents">
+      <source srcSet={LOGO_WEBP_URL} type="image/webp" />
+      <img src={LOGO_PNG_URL} alt="GreenBeli logo" className={className} />
+    </picture>
+  );
+}
+
 export default function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -66,6 +80,8 @@ export default function Navbar() {
   const { user, logout, isAuthenticated } = useAuth();
   const { state } = useSystemSettings();
 
+  const [isVisible, setIsVisible] = useState(true);
+  const lastScrollY = useRef(0);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -76,6 +92,32 @@ export default function Navbar() {
   const shopDropdownRef = useRef(null);
   const exploreDropdownRef = useRef(null);
   const profileDropdownRef = useRef(null);
+
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      // Always keep navbar visible near the top of the page
+      if (currentScrollY <= 50) {
+        setIsVisible(true);
+        lastScrollY.current = currentScrollY;
+        return;
+      }
+
+      // Hide on scroll down, reveal on scroll up
+      if (currentScrollY > lastScrollY.current) {
+        setIsVisible(false);
+      } else if (currentScrollY < lastScrollY.current) {
+        setIsVisible(true);
+      }
+
+      lastScrollY.current = currentScrollY;
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -121,9 +163,17 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full transition-all duration-300">
+      <header
+        className={`sticky top-0 left-0 z-50 w-full bg-white/95 backdrop-blur-sm shadow-sm transition-transform duration-300 ease-in-out ${isVisible ? "translate-y-0" : "-translate-y-full"
+          }`}
+      >
+        {/* Leaf veins spanning the entire header */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-10">
+          <NavLeafVeins />
+        </div>
+
         {/* Top Banner */}
-        <div className="bg-emerald-950 text-emerald-100 text-[11px] sm:text-xs py-1.5 sm:py-2 px-3 sm:px-4 flex flex-wrap items-center justify-between gap-2 font-medium border-b border-emerald-900/60">
+        <div className="relative bg-emerald-950 text-emerald-100 text-[11px] sm:text-xs py-1.5 sm:py-2 px-3 sm:px-4 flex flex-wrap items-center justify-between gap-2 font-medium border-b border-emerald-900/60">
           <div className="flex items-center gap-1.5 sm:gap-2 truncate">
             <span className="bg-emerald-800 text-emerald-200 px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] uppercase font-bold tracking-wider shrink-0">
               Special
@@ -133,7 +183,7 @@ export default function Navbar() {
           <div className="flex items-center gap-4 sm:gap-6 text-emerald-300">
             <a
               href={`tel:${state.supportPhone || "+919950711475"}`}
-              className="flex items-center gap-1.5 text-lg font-bold underline hover:text-white transition"
+              className="flex items-center gap-1.5 text-sm md:text-lg font-bold underline hover:text-white transition"
             >
               <PhoneCall className="w-5 h-5 shrink-0" />
               <span>{state.supportPhone || "+919950711475"}</span>
@@ -143,42 +193,28 @@ export default function Navbar() {
         </div>
 
         {/* Main Glass Navbar */}
-        <nav className="px-3 sm:px-8 pt-2 sm:pt-3 transition-all">
-          <div className="relative max-w-7xl mx-auto">
+        <nav className="relative z-20 transition-all">
+          <div className="relative w-full mx-auto">
             {/* Leaf-shaped green background (clipped on its own layer so the dropdowns below can overflow) */}
             <div
               aria-hidden="true"
-              className="absolute inset-0 overflow-hidden bg-emerald-900 shadow-lg shadow-emerald-950/25
-                rounded-tl-[28px] rounded-br-[28px] rounded-tr-[6px] rounded-bl-[6px]
-                sm:rounded-tl-[40px] sm:rounded-br-[40px]"
-            >
-              <NavLeafVeins />
-            </div>
+              className="absolute inset-0 overflow-hidden bg-emerald-900 shadow-lg shadow-emerald-950/25"
+            />
 
             <div className="relative flex items-center justify-between px-5 sm:px-10 py-2.5">
 
               {/* Mobile Menu Button */}
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="lg:hidden p-1.5 text-white hover:text-emerald-200 focus:outline-none touch-active"
+                className="lg:hidden p-1 text-white hover:text-emerald-200 focus:outline-none touch-active"
                 aria-label="Toggle Navigation"
               >
                 {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
               </button>
 
               {/* Logo */}
-              <Link to="/" className="flex items-center gap-2 group">
-                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-900 shadow-md shadow-emerald-950/30 group-hover:scale-105 transition-transform duration-300">
-                  <Sprout className="w-5 h-5 sm:w-6 sm:h-6" />
-                </div>
-                <div className="flex flex-col">
-                  <span className="serif-font text-xl sm:text-2xl font-bold text-white tracking-tight leading-none group-hover:text-emerald-200 transition">
-                    GreenBeli
-                  </span>
-                  <span className="text-[8px] sm:text-[9px] tracking-widest text-emerald-300 uppercase font-semibold">
-                    Nursery & Botanical
-                  </span>
-                </div>
+              <Link to="/" className="flex items-center group bg-white h-16 w-16 mr-auto ml-4 rounded-4xl">
+                <BrandLogo className=" rounded-4xl" />
               </Link>
 
               {/* Streamlined Desktop Navigation Links */}
@@ -424,10 +460,9 @@ export default function Navbar() {
             <div className="w-4/5 max-w-xs bg-white h-full p-5 shadow-2xl flex flex-col justify-between overflow-y-auto animate-fade-in">
               <div>
                 <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-                  <div className="flex items-center gap-2">
-                    <Sprout className="w-6 h-6 text-emerald-700" />
-                    <span className="serif-font font-bold text-lg text-emerald-950">GreenBeli</span>
-                  </div>
+                  <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center rounded-md">
+                    <BrandLogo className="object-contain" />
+                  </Link>
                   <button
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="p-1.5 rounded-full text-slate-400 hover:text-slate-700"
