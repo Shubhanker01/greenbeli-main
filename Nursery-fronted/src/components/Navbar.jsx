@@ -453,171 +453,171 @@ export default function Navbar() {
             </div>
           </div>
         </nav>
+      </header>
 
-        {/* Mobile Drawer Menu */}
-        {isMobileMenuOpen && (
-          <div className="lg:hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex justify-start">
-            <div className="w-4/5 max-w-xs bg-white h-full p-5 shadow-2xl flex flex-col justify-between overflow-y-auto animate-fade-in">
-              <div>
-                <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-                  <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center rounded-md">
-                    <BrandLogo className="object-contain" />
-                  </Link>
-                  <button
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="p-1.5 rounded-full text-slate-400 hover:text-slate-700"
-                  >
-                    <X className="w-6 h-6" />
-                  </button>
-                </div>
-
-                <div className="flex flex-col gap-1 mt-4">
-                  <Link
-                    to="/"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-800 hover:bg-emerald-50 hover:text-emerald-800 transition"
-                  >
-                    Home
-                  </Link>
-
-                  <Link
-                    to="/products"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="px-3 py-2.5 rounded-xl text-sm font-bold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 transition flex items-center gap-2"
-                  >
-                    <Grid className="w-4 h-4 text-emerald-700" />
-                    All Plants & Products
-                  </Link>
-
-                  <div className="py-2 border-t border-b border-slate-100 my-1">
-                    <p className="px-3 text-xs font-bold uppercase tracking-wider text-emerald-800 mb-2">Shop Categories</p>
-                    {shopCategories.map((item) => (
-                      <Link
-                        key={item.name}
-                        to={item.path}
-                        onClick={() => setIsMobileMenuOpen(false)}
-                        className="px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-emerald-50 hover:text-emerald-900 transition flex items-center gap-2"
-                      >
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                        {item.name}
-                      </Link>
-                    ))}
-                  </div>
-
-                  <Link
-                    to="/proposals"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-800 hover:bg-emerald-50 hover:text-emerald-800 transition flex items-center justify-between"
-                  >
-                    <span>Landscaping Proposals</span>
-                    <Sparkles className="w-4 h-4 text-amber-500" />
-                  </Link>
-
-                  <div className="pt-2">
-                    <p className="px-3 text-xs font-bold uppercase tracking-wider text-emerald-800 mb-2">Explore GreenBeli</p>
-                    {exploreLinks.map((item) => (
-                      <Link
-                        key={item.name}
-                        to={item.path}
-                        onClick={() => setIsMobileMenuOpen(false)}
-                        className="px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-emerald-50 hover:text-emerald-900 transition flex items-center gap-2"
-                      >
-                        <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                        {item.name}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="pt-6 border-t border-slate-100">
-                {isAuthenticated ? (
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-xs font-bold text-slate-900">{user?.name}</p>
-                      <p className="text-[11px] text-slate-500">{user?.email}</p>
-                    </div>
-                    <button
-                      onClick={() => {
-                        logout();
-                        setIsMobileMenuOpen(false);
-                      }}
-                      className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
-                    >
-                      <LogOut className="w-5 h-5" />
-                    </button>
-                  </div>
-                ) : (
-                  <Link
-                    to="/login"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="w-full bg-emerald-800 text-white text-center py-2.5 rounded-xl text-sm font-semibold block shadow-md"
-                  >
-                    Sign In / Register
-                  </Link>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Search Modal */}
-        {isSearchOpen && (
-          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-start justify-center pt-16 sm:pt-20 px-4">
-            <div className="bg-white w-full max-w-2xl rounded-3xl p-5 sm:p-6 shadow-2xl border border-emerald-100 animate-fade-in">
-              <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-slate-100">
-                <span className="serif-font font-bold text-base sm:text-lg text-emerald-950 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600" /> Search Botanical Catalog
-                </span>
+      {/* Mobile Drawer Menu */}
+      {isMobileMenuOpen && (
+        <div className="lg:hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex justify-start">
+          <div className="w-4/5 max-w-xs bg-white h-full p-5 shadow-2xl flex flex-col justify-between overflow-y-auto animate-fade-in">
+            <div>
+              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center rounded-md">
+                  <BrandLogo className="object-contain" />
+                </Link>
                 <button
-                  onClick={() => setIsSearchOpen(false)}
-                  className="p-1 rounded-full text-slate-400 hover:text-slate-700"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="p-1.5 rounded-full text-slate-400 hover:text-slate-700"
                 >
                   <X className="w-6 h-6" />
                 </button>
               </div>
 
-              <form onSubmit={handleSearchSubmit} className="mt-4 relative">
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search Monstera, Snake Plant, Pots..."
-                  autoFocus
-                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3 pl-10 pr-20 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20"
-                />
-                <Search className="w-4 h-4 sm:w-5 sm:h-5 text-slate-400 absolute left-3.5 top-3.5" />
-                <button
-                  type="submit"
-                  className="absolute right-1.5 top-1.5 bg-emerald-800 text-white text-xs font-semibold px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl hover:bg-emerald-900 transition shadow-xs"
+              <div className="flex flex-col gap-1 mt-4">
+                <Link
+                  to="/"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-800 hover:bg-emerald-50 hover:text-emerald-800 transition"
                 >
-                  Search
-                </button>
-              </form>
+                  Home
+                </Link>
 
-              <div className="mt-4">
-                <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Popular Searches</p>
-                <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                  {["Monstera", "Indoor Air Purifying", "Pots & Planters", "Succulents", "Fiddle Leaf", "Fertilizer"].map(
-                    (tag) => (
-                      <button
-                        key={tag}
-                        onClick={() => {
-                          navigate(`/products?search=${encodeURIComponent(tag)}`);
-                          setIsSearchOpen(false);
-                        }}
-                        className="bg-emerald-50 text-emerald-800 text-xs font-medium px-2.5 py-1 rounded-full hover:bg-emerald-100 transition"
-                      >
-                        {tag}
-                      </button>
-                    )
-                  )}
+                <Link
+                  to="/products"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="px-3 py-2.5 rounded-xl text-sm font-bold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 transition flex items-center gap-2"
+                >
+                  <Grid className="w-4 h-4 text-emerald-700" />
+                  All Plants & Products
+                </Link>
+
+                <div className="py-2 border-t border-b border-slate-100 my-1">
+                  <p className="px-3 text-xs font-bold uppercase tracking-wider text-emerald-800 mb-2">Shop Categories</p>
+                  {shopCategories.map((item) => (
+                    <Link
+                      key={item.name}
+                      to={item.path}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-emerald-50 hover:text-emerald-900 transition flex items-center gap-2"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                      {item.name}
+                    </Link>
+                  ))}
+                </div>
+
+                <Link
+                  to="/proposals"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-800 hover:bg-emerald-50 hover:text-emerald-800 transition flex items-center justify-between"
+                >
+                  <span>Landscaping Proposals</span>
+                  <Sparkles className="w-4 h-4 text-amber-500" />
+                </Link>
+
+                <div className="pt-2">
+                  <p className="px-3 text-xs font-bold uppercase tracking-wider text-emerald-800 mb-2">Explore GreenBeli</p>
+                  {exploreLinks.map((item) => (
+                    <Link
+                      key={item.name}
+                      to={item.path}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-emerald-50 hover:text-emerald-900 transition flex items-center gap-2"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                      {item.name}
+                    </Link>
+                  ))}
                 </div>
               </div>
             </div>
+
+            <div className="pt-6 border-t border-slate-100">
+              {isAuthenticated ? (
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs font-bold text-slate-900">{user?.name}</p>
+                    <p className="text-[11px] text-slate-500">{user?.email}</p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      logout();
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                  >
+                    <LogOut className="w-5 h-5" />
+                  </button>
+                </div>
+              ) : (
+                <Link
+                  to="/login"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="w-full bg-emerald-800 text-white text-center py-2.5 rounded-xl text-sm font-semibold block shadow-md"
+                >
+                  Sign In / Register
+                </Link>
+              )}
+            </div>
           </div>
-        )}
-      </header>
+        </div>
+      )}
+
+      {/* Search Modal */}
+      {isSearchOpen && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-start justify-center pt-16 sm:pt-20 px-4">
+          <div className="bg-white w-full max-w-2xl rounded-3xl p-5 sm:p-6 shadow-2xl border border-emerald-100 animate-fade-in">
+            <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-slate-100">
+              <span className="serif-font font-bold text-base sm:text-lg text-emerald-950 flex items-center gap-2">
+                <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600" /> Search Botanical Catalog
+              </span>
+              <button
+                onClick={() => setIsSearchOpen(false)}
+                className="p-1 rounded-full text-slate-400 hover:text-slate-700"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSearchSubmit} className="mt-4 relative">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search Monstera, Snake Plant, Pots..."
+                autoFocus
+                className="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3 pl-10 pr-20 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20"
+              />
+              <Search className="w-4 h-4 sm:w-5 sm:h-5 text-slate-400 absolute left-3.5 top-3.5" />
+              <button
+                type="submit"
+                className="absolute right-1.5 top-1.5 bg-emerald-800 text-white text-xs font-semibold px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl hover:bg-emerald-900 transition shadow-xs"
+              >
+                Search
+              </button>
+            </form>
+
+            <div className="mt-4">
+              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Popular Searches</p>
+              <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                {["Monstera", "Indoor Air Purifying", "Pots & Planters", "Succulents", "Fiddle Leaf", "Fertilizer"].map(
+                  (tag) => (
+                    <button
+                      key={tag}
+                      onClick={() => {
+                        navigate(`/products?search=${encodeURIComponent(tag)}`);
+                        setIsSearchOpen(false);
+                      }}
+                      className="bg-emerald-50 text-emerald-800 text-xs font-medium px-2.5 py-1 rounded-full hover:bg-emerald-100 transition"
+                    >
+                      {tag}
+                    </button>
+                  )
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
