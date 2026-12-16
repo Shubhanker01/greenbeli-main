@@ -22,6 +22,8 @@ export default function ProductForm() {
     waterRequirement: "Once a week",
     petFriendly: false,
     description: "",
+    wateringAdvice: "",
+    placementGuidelines: "",
   });
 
   // existingImages  → URLs already saved on the server (shown on edit load)
@@ -55,10 +57,12 @@ export default function ProductForm() {
             category: found.category || found.categoryId?.name || "Indoor Plants",
             stock: found.stock || 20,
             careLevel: found.careLevel || "Easy",
-            lightRequirement: found.lightRequirement || "Bright Indirect Light",
-            waterRequirement: found.waterRequirement || "Once a week",
+            lightRequirement: found.lightRequirement || found.sunlightRequirement || "Bright Indirect Light",
+            waterRequirement: found.waterRequirement || found.wateringSchedule || "Once a week",
             petFriendly: found.petFriendly || false,
             description: found.description || "",
+            wateringAdvice: found.wateringAdvice || "",
+            placementGuidelines: found.placementGuidelines || found.placementGuides || "",
           });
           if (found.images?.length > 0) {
             setExistingImages(found.images);
@@ -355,6 +359,30 @@ export default function ProductForm() {
             placeholder="Botanical specifications, leaf shape, origin, potting notes..."
             className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-emerald-600"
           />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">Watering Advice</label>
+            <textarea
+              rows={3}
+              value={formData.wateringAdvice}
+              onChange={(e) => setFormData({ ...formData, wateringAdvice: e.target.value })}
+              placeholder="e.g. Water gently when top 1-2 inches of soil feel completely dry..."
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-emerald-600"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">Placement Guides</label>
+            <textarea
+              rows={3}
+              value={formData.placementGuidelines}
+              onChange={(e) => setFormData({ ...formData, placementGuidelines: e.target.value })}
+              placeholder="e.g. Thrives best in bright indirect ambient window light..."
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-emerald-600"
+            />
+          </div>
         </div>
 
         <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">

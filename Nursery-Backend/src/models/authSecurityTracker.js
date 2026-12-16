@@ -12,6 +12,8 @@ const AuthSecurityTrackerSchema = new mongoose.Schema({
     mfaResetOtpExpires: { type: Date, default: null },
     lastFailedAt: { type: Date, default: Date.now },
     updatedAt: { type: Date, default: Date.now },
+    lastRecoveryEmailAt: { type: Date },
+    recoveryEmailsSentAt: { type: [Date] }
 });
 
 module.exports = mongoose.model("AuthSecurityTracker", AuthSecurityTrackerSchema);

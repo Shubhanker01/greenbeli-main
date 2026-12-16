@@ -30,12 +30,18 @@ export default function Login() {
       } else {
         setError(data.message || "Invalid admin credentials.");
       }
-    } catch (requestError) {
-      setError(
-        requestError.response?.data?.message ||
-          requestError.message ||
-          "Unable to sign in. Please try again."
-      );
+    } catch (err) {
+      const status = err.response?.status; // undefined if no response (network/CORS error)
+
+      if (status === 423) {
+        setError("Your account is locked. Please check your email for the account recovery link.");
+      } else if (status === 401) {
+        setError("Email or password is incorrect.");
+      } else if (status === 429) {
+        setError("Too many attempts. Please wait a while and try again.");
+      } else {
+        setError("Unable to sign in. Please try again.");
+      }
     } finally {
       setLoading(false);
     }

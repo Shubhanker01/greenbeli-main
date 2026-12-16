@@ -301,9 +301,9 @@ export default function SingleProduct() {
                     <Star key={i} style={{ color: GREEN, fill: GREEN }} className="w-4 h-4 sm:w-5 sm:h-5" />
                   ))}
                 </div>
-                <span className="text-sm font-bold text-stone-800">{product.rating || 4.9}</span>
+                <span className="text-sm font-bold text-stone-800">{product.averageRating || product.rating || 4.9}</span>
                 <span className="text-xs sm:text-sm text-stone-500">
-                  ({reviews.length || 38} customer reviews)
+                  ({reviews.length} {reviews.length === 1 ? "customer review" : "customer reviews"})
                 </span>
               </div>
             </div>
@@ -338,7 +338,7 @@ export default function SingleProduct() {
                 </div>
                 <div>
                   <p className="text-[11px] uppercase font-bold text-stone-400 tracking-wider">Sunlight</p>
-                  <p className="text-sm font-bold text-[#1f4a34]">{product.lightRequirement || "Bright Indirect Light"}</p>
+                  <p className="text-sm font-bold text-[#1f4a34]">{product.sunlightRequirement || product.lightRequirement || "Bright Indirect Light"}</p>
                 </div>
               </div>
 
@@ -348,7 +348,7 @@ export default function SingleProduct() {
                 </div>
                 <div>
                   <p className="text-[11px] uppercase font-bold text-stone-400 tracking-wider">Watering</p>
-                  <p className="text-sm font-bold text-[#1f4a34]">{product.waterRequirement || "Once or twice a week"}</p>
+                  <p className="text-sm font-bold text-[#1f4a34]">{product.wateringSchedule || product.waterRequirement || "Once or twice a week"}</p>
                 </div>
               </div>
             </div>
@@ -481,14 +481,14 @@ export default function SingleProduct() {
                 <div className="p-5 rounded-md bg-white/70 border border-stone-200/70 space-y-1">
                   <h4 className="font-bold text-[#1f4a34] text-sm">🌿 Watering Advice</h4>
                   <p className="text-xs sm:text-sm text-stone-600">
-                    Water gently when top 1-2 inches of soil feel completely dry. Always ensure bottom drainage hole drains excess water.
+                    {product.wateringAdvice || "Water gently when top 1-2 inches of soil feel completely dry. Always ensure bottom drainage hole drains excess water."}
                   </p>
                 </div>
 
                 <div className="p-5 rounded-md bg-white/70 border border-stone-200/70 space-y-1">
                   <h4 className="font-bold text-[#1f4a34] text-sm">☀️ Placement Guidelines</h4>
                   <p className="text-xs sm:text-sm text-stone-600">
-                    Thrives best in bright indirect ambient window light. Protect from direct harsh midday summer sun to keep leaf vibrant.
+                    {product.placementGuidelines || product.placementGuides || "Thrives best in bright indirect ambient window light. Protect from direct harsh midday summer sun to keep leaf vibrant."}
                   </p>
                 </div>
               </div>

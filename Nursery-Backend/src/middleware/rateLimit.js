@@ -2,7 +2,7 @@ const rateLimit = require('express-rate-limit');
 
 const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes window
-    max: 5, // Limit each IP / user to 5 failed attempts per window (admin)
+    max: 8, // Limit each IP / user to 5 failed attempts per window (admin)
     message: {
         success: false,
         message: "Too many login attempts. Please try again after 15 minutes."

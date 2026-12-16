@@ -81,6 +81,8 @@ const productSchema = new mongoose.Schema(
     growthType: { type: String, trim: true, default: "" },
     sunlightRequirement: { type: String, trim: true, default: "" },
     wateringSchedule: { type: String, trim: true, default: "" },
+    wateringAdvice: { type: String, trim: true, default: "" },
+    placementGuidelines: { type: String, trim: true, default: "" },
     soilType: { type: String, trim: true, default: "" },
     maintenanceLevel: { type: String, trim: true, default: "" },
     airPurifying: { type: Boolean, default: false },
@@ -109,7 +111,11 @@ const productSchema = new mongoose.Schema(
     responseRate: { type: Number, min: 0, max: 100 },
     isActive: { type: Boolean, default: true },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
+  }
 );
 
 // Backward compatibility for older clients that still send/read `image`
@@ -121,6 +127,33 @@ productSchema
   })
   .set(function (v) {
     this.images = v;
+  });
+
+productSchema
+  .virtual("lightRequirement")
+  .get(function () {
+    return this.sunlightRequirement;
+  })
+  .set(function (v) {
+    this.sunlightRequirement = v;
+  });
+
+productSchema
+  .virtual("waterRequirement")
+  .get(function () {
+    return this.wateringSchedule;
+  })
+  .set(function (v) {
+    this.wateringSchedule = v;
+  });
+
+productSchema
+  .virtual("placementGuides")
+  .get(function () {
+    return this.placementGuidelines;
+  })
+  .set(function (v) {
+    this.placementGuidelines = v;
   });
 
 function recomputeRatings(doc) {

@@ -1,5 +1,7 @@
 require('dotenv').config();
 const { brevo, sender, isEmailConfigured } = require("../config/transporter");
+const AuthSecurityTracker = require("../models/authSecurityTracker");
+const crypto = require("crypto");
 
 const esc = (s) =>
     String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -39,6 +41,44 @@ async function sendPasswordResetEmail({ toEmail, resetUrl }) {
         console.error("Error while sending mail:", err);
         throw err;
     }
+}
+
+const COOLDOWN_MS = 15 * 60 * 1000; // same as token lifetime
+const MAX_PER_DAY = 3;
+
+async function sendRecoveryIfAllowed(emailNorm) {
+    const user = await AuthSecurityTracker.findOne({ identifier: emailNorm }) // your lookup
+    if (!user) return; // never email unknown addresses
+
+    const now = Date.now();
+    const token = crypto.randomBytes(32).toString('hex');
+
+    // Check and claim in one atomic step, so parallel requests can't all send
+    const claimed = await AuthSecurityTracker.findOneAndUpdate(
+        {
+            identifier: emailNorm,
+            isPasswordLocked: true,
+            lastRecoveryEmailAt: { $not: { $gt: new Date(now - COOLDOWN_MS) } },
+            $or: [
+                { [`recoveryEmailsSentAt.${MAX_PER_DAY - 1}`]: { $exists: false } },
+                { 'recoveryEmailsSentAt.0': { $lt: new Date(now - 24 * 60 * 60 * 1000) } }
+            ]
+        },
+        {
+            $set: {
+                lastRecoveryEmailAt: new Date(now),
+                passwordResetToken: crypto.createHash('sha256').update(token).digest('hex'),
+                passwordResetExpires: new Date(now + COOLDOWN_MS)
+            },
+            $push: { recoveryEmailsSentAt: { $each: [new Date(now)], $slice: -MAX_PER_DAY } }
+        },
+        { returnDocument: 'after' }
+    );
+    if (!claimed) return; // cooling down or daily cap reached
+
+    const siteUrl = process.env.SITE_URL || "http://localhost:5174";
+    const resetUrl = `${siteUrl}/admin/reset-password?token=${token}&email=${encodeURIComponent(emailNorm)}`;
+    await sendPasswordResetEmail({ toEmail: emailNorm, resetUrl });
 }
 
 async function sendCustomerPasswordResetEmail({ toEmail, resetUrl }) {
@@ -211,6 +251,7 @@ async function sendOrderConfirmationEmail({ toEmail, customerName = "there", ord
 
 module.exports = {
     sendPasswordResetEmail,
+    sendRecoveryIfAllowed,
     sendCustomerPasswordResetEmail,
     sendEmergencyOtpEmail,
     sendEmailConfirmation,

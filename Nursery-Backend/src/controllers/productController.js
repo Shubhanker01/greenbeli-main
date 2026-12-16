@@ -300,7 +300,12 @@ const productadd = async (req, res) => {
 
       growthType,
       sunlightRequirement,
+      lightRequirement,
       wateringSchedule,
+      waterRequirement,
+      wateringAdvice,
+      placementGuidelines,
+      placementGuides,
       soilType,
       maintenanceLevel,
       airPurifying,
@@ -361,8 +366,10 @@ const productadd = async (req, res) => {
       minOrderQty,
 
       growthType,
-      sunlightRequirement,
-      wateringSchedule,
+      sunlightRequirement: sunlightRequirement ?? lightRequirement,
+      wateringSchedule: wateringSchedule ?? waterRequirement,
+      wateringAdvice,
+      placementGuidelines: placementGuidelines ?? placementGuides,
       soilType,
       maintenanceLevel,
       airPurifying,
@@ -549,7 +556,12 @@ const updateProduct = asyncHandler(async (req, res) => {
     minOrderQty,
     growthType,
     sunlightRequirement,
+    lightRequirement,
     wateringSchedule,
+    waterRequirement,
+    wateringAdvice,
+    placementGuidelines,
+    placementGuides,
     soilType,
     maintenanceLevel,
     airPurifying,
@@ -620,6 +632,10 @@ const updateProduct = asyncHandler(async (req, res) => {
     nextImages = normalizeImages(images ?? image);
   }
 
+  const resolvedSunlight = sunlightRequirement ?? lightRequirement;
+  const resolvedWatering = wateringSchedule ?? waterRequirement;
+  const resolvedPlacement = placementGuidelines ?? placementGuides;
+
   const update = pickDefined({
     name: name === undefined ? undefined : String(name).trim(),
     sku: skuNorm,
@@ -658,11 +674,15 @@ const updateProduct = asyncHandler(async (req, res) => {
     minOrderQty: minOrderQty === undefined ? undefined : Math.max(1, Number(minOrderQty)),
     growthType: growthType === undefined ? undefined : String(growthType).trim(),
     sunlightRequirement:
-      sunlightRequirement === undefined
+      resolvedSunlight === undefined
         ? undefined
-        : String(sunlightRequirement).trim(),
+        : String(resolvedSunlight).trim(),
     wateringSchedule:
-      wateringSchedule === undefined ? undefined : String(wateringSchedule).trim(),
+      resolvedWatering === undefined ? undefined : String(resolvedWatering).trim(),
+    wateringAdvice:
+      wateringAdvice === undefined ? undefined : String(wateringAdvice).trim(),
+    placementGuidelines:
+      resolvedPlacement === undefined ? undefined : String(resolvedPlacement).trim(),
     soilType: soilType === undefined ? undefined : String(soilType).trim(),
     maintenanceLevel:
       maintenanceLevel === undefined ? undefined : String(maintenanceLevel).trim(),

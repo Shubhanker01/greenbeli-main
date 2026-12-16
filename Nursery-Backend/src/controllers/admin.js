@@ -5,10 +5,11 @@ const jwt = require("jsonwebtoken");
 const Admin = require("../models/admin");
 const { createClient } = require('../config/supabase');
 const AuthSecurityTracker = require('../models/authSecurityTracker');
-const { sendPasswordResetEmail } = require("../utils/email");
+const { sendPasswordResetEmail, sendRecoveryIfAllowed } = require("../utils/email");
 const { supabaseAdmin } = require("../config/admin");
 const AUTH_COOKIE = /^(sb-[^.]+-auth-token)(?:\.(\d+))?$/;
 const SUPABASE_COOKIE = /^sb-.+-(auth-token(\.\d+)?|code-verifier)$/;
+
 
 const safeDecode = (value) => {
   try {
@@ -174,17 +175,19 @@ exports.loginAdmin = async (req, res) => {
     let tracker = await AuthSecurityTracker.findOne({ identifier: emailNorm });
 
     if (tracker && tracker.isPasswordLocked) {
-      return res.status(403).json({
+      sendRecoveryIfAllowed(emailNorm)
+        .catch(e => console.error('Recovery email failed:', e.message));
+
+      return res.status(423).json({
         success: false,
-        message: "Account locked due to multiple login failure attempts"
-      })
+        message: "Account locked. If a recovery email was sent, use the link in it."
+      });
     }
     const supabase = createClient(req, res);
     const { data, error } = await supabase.auth.signInWithPassword({
       email: emailNorm,
       password: password
     })
-    console.log(data)
 
     if (error) {
       tracker = await AuthSecurityTracker.findOneAndUpdate(
@@ -212,15 +215,9 @@ exports.loginAdmin = async (req, res) => {
           });
         }
 
-        const siteUrl = process.env.SITE_URL || "http://localhost:5174";
-        const resetUrl = `${siteUrl}/admin/reset-password?token=${resetToken}&email=${encodeURIComponent(email)}`;
-        console.warn(`[SECURITY ALERT] 5 failed password attempts for ${email}. Account locked.`);
-
-        // Dispatch emergency recovery link via email
-        sendPasswordResetEmail({
-          toEmail: email,
-          resetUrl,
-        }).catch((e) => console.error('Failed to send lockout reset email:', e.message));
+        await sendRecoveryIfAllowed(emailNorm).catch((err) => {
+          console.error("Recovery email failed", err.message)
+        })
 
         return res.status(423).json({
           success: false,
