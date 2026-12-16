@@ -23,7 +23,11 @@ import { ReceiptText, CircleQuestionMark, ShoppingCart, Sprout } from "lucide-re
 // Adjust to your backend route for the logout controller
 
 
-const Sidebar = ({ isOpen, onClose }) => {
+const Sidebar = ({ isOpen, onClose, setIsOpen }) => {
+  const handleClose = () => {
+    if (onClose) onClose();
+    else setIsOpen?.(false);
+  };
   const location = useLocation();
   const navigate = useNavigate();
   const { refresh } = useAdminAuth();
@@ -59,7 +63,7 @@ const Sidebar = ({ isOpen, onClose }) => {
       navigate("/login", { replace: true });
     }
     await refresh();
-    window.innerWidth < 1024 && onClose();
+    window.innerWidth < 1024 && handleClose();
   };
 
   return (
@@ -68,7 +72,7 @@ const Sidebar = ({ isOpen, onClose }) => {
       {isOpen && (
         <div
           className="fixed inset-0 z-40 bg-slate-900/20 backdrop-blur-sm lg:hidden"
-          onClick={onClose}
+          onClick={handleClose}
         />
       )}
 
@@ -87,7 +91,7 @@ const Sidebar = ({ isOpen, onClose }) => {
           </div>
 
           <button
-            onClick={onClose}
+            onClick={handleClose}
             className="lg:hidden p-2 rounded-xl bg-slate-50 text-slate-400 hover:text-emerald-600 transition-colors"
           >
             <LuX className="text-xl" />
@@ -105,7 +109,7 @@ const Sidebar = ({ isOpen, onClose }) => {
               <Link
                 key={item.path}
                 to={item.path}
-                onClick={() => window.innerWidth < 1024 && onClose()}
+                onClick={() => window.innerWidth < 1024 && handleClose()}
                 className={`relative flex items-center gap-4 px-4 py-3 rounded-2xl transition-all duration-300 group
                 ${isActive
                     ? "bg-emerald-50 text-emerald-700 shadow-sm"

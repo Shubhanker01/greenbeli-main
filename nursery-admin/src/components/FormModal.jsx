@@ -33,10 +33,13 @@ const FormModal = ({ open, title, onClose, busy = false, children }) => {
                     <h2 className="text-lg font-bold text-slate-800">{title}</h2>
                     <button
                         type="button"
-                        onClick={onClose}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            if (!busy) onClose?.();
+                        }}
                         disabled={busy}
                         aria-label="Close"
-                        className="p-2 rounded-xl bg-slate-50 text-slate-400 hover:text-emerald-600 disabled:opacity-50"
+                        className="cursor-pointer p-2 rounded-xl bg-slate-50 text-slate-400 hover:text-emerald-600 disabled:opacity-50"
                     >
                         <LuX className="text-xl" />
                     </button>

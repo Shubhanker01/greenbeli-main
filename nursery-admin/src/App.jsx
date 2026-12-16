@@ -43,7 +43,7 @@ function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-[#f4f7f4] flex flex-col font-sans">
-      <AdminSidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
+      <AdminSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
       <div className="lg:pl-64 flex-1 flex flex-col min-h-screen">
         <AdminHeader toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />
