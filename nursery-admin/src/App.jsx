@@ -30,6 +30,7 @@ const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Journals = lazy(() => import("./pages/Journal"));
 const Faqs = lazy(() => import("./pages/Faqs"));
 const PlantGuides = lazy(() => import("./pages/PlantGuides"));
+const Banners = lazy(() => import("./pages/Banners"));
 
 const PageLoader = () => (
   <div className="min-h-[50vh] flex items-center justify-center">
@@ -92,6 +93,7 @@ export default function App() {
               <Route path="journals" element={<Journals/>}></Route>
               <Route path="faqs" element={<Faqs />} />
               <Route path="plant-guides" element={<PlantGuides />} />
+              <Route path="banners" element={<Banners />} />
               <Route path="*" element={<Dashboard />} />
             </Route>
           </Route>

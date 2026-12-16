@@ -7,9 +7,9 @@ const { createClient } = require('../config/supabase');
 const AuthSecurityTracker = require('../models/authSecurityTracker');
 const { sendPasswordResetEmail } = require("../utils/email");
 const { supabaseAdmin } = require("../config/admin");
-const AUTH_COOKIE = /^(sb-[^.]+-auth-token)(?:\.(\d+))?$/; 
+const AUTH_COOKIE = /^(sb-[^.]+-auth-token)(?:\.(\d+))?$/;
 const SUPABASE_COOKIE = /^sb-.+-(auth-token(\.\d+)?|code-verifier)$/;
- 
+
 const safeDecode = (value) => {
   try {
     return decodeURIComponent(value);
@@ -17,7 +17,7 @@ const safeDecode = (value) => {
     return value;
   }
 };
- 
+
 // Reads req.cookies (cookie-parser) or, without it, the raw Cookie header
 function readCookies(req) {
   if (req.cookies && typeof req.cookies === "object") return req.cookies;
@@ -28,19 +28,19 @@ function readCookies(req) {
   }
   return out;
 }
- 
+
 
 function getAccessToken(req) {
   const header = req.headers?.authorization || "";
   if (/^Bearer\s+\S+/i.test(header)) return header.replace(/^Bearer\s+/i, "").trim();
- 
+
   const cookies = readCookies(req);
   const groups = {};
   for (const [name, value] of Object.entries(cookies)) {
     const m = AUTH_COOKIE.exec(name);
     if (m) (groups[m[1]] ||= []).push({ index: Number(m[2] ?? 0), value });
   }
- 
+
   for (const parts of Object.values(groups)) {
     try {
       let raw = parts
@@ -57,7 +57,7 @@ function getAccessToken(req) {
   }
   return null;
 }
- 
+
 // Removes every Supabase auth cookie the browser sent
 function clearAuthCookies(req, res) {
   const options = { path: "/" };
@@ -66,12 +66,12 @@ function clearAuthCookies(req, res) {
     if (SUPABASE_COOKIE.test(name)) res.clearCookie(name, options);
   }
 }
- 
+
 // POST /api/auth/logout
 // Body (optional): { "everywhere": true } signs the user out of ALL their devices
 exports.logout = async (req, res) => {
   res.set("Cache-Control", "no-store");
- 
+
   try {
     const token = getAccessToken(req);
     if (token) {
@@ -82,12 +82,12 @@ exports.logout = async (req, res) => {
   } catch (err) {
     console.error("Logout error:", err.message);
   }
- 
+
   // Always clear the browser's cookies and answer OK: the user must end up logged out either way
   clearAuthCookies(req, res);
   res.json({ success: true, message: "Logged out successfully" });
 };
- 
+
 
 // GET /api/admin/session  (NOT behind requireAdmin)
 const adminSession = async (req, res) => {
@@ -96,7 +96,6 @@ const adminSession = async (req, res) => {
   const { data } = await supabase.auth.getUser();
   const user = data?.user;
   if (!user) return res.json({ status: "unauthenticated" });
-  console.log(user.app_metadata.role)
   if (user.app_metadata?.role !== "admin") return res.json({ status: "forbidden" });
 
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -185,6 +184,7 @@ exports.loginAdmin = async (req, res) => {
       email: emailNorm,
       password: password
     })
+    console.log(data)
 
     if (error) {
       tracker = await AuthSecurityTracker.findOneAndUpdate(

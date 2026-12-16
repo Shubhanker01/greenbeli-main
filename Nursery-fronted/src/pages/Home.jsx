@@ -3,6 +3,7 @@ import { useState } from "react";
 import PlantQuiz from "../components/PlantQuiz";
 import { submitTestimonial } from "../utils/api";
 import Hero from "../components/Hero";
+import BannerScroller from "../components/BannerScroller";
 import CategoryHighlight from "../components/CategoryHighlight";
 import FeaturedCollection from "../components/FeaturedCollection";
 import BotanicalSection from "../components/BotanicalSection";
@@ -59,7 +60,10 @@ export default function Home() {
       <LeafClusters />
 
       <div className="relative z-10 space-y-16 sm:space-y-24">
-        <Hero />
+        <div>
+          <BannerScroller />
+          <Hero />
+        </div>
         <CategoryHighlight />
         <FeaturedCollection />
 

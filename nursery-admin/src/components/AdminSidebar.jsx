@@ -17,6 +17,7 @@ import {
   LuUsers,
   LuMousePointerClick,
   LuFileText,
+  LuImage,
 } from "react-icons/lu";
 import { ReceiptText, CircleQuestionMark, ShoppingCart, Sprout } from "lucide-react";
 // Adjust to your backend route for the logout controller
@@ -44,6 +45,7 @@ const Sidebar = ({ isOpen, onClose }) => {
       { name: "Journals", path: "/journals", icon: <ReceiptText />, superOnly: false },
       { name: "Faqs", path: "/faqs", icon: <CircleQuestionMark />, superOnly: false },
       { name: "Plant Guides", path: "/plant-guides", icon: <Sprout />, superOnly: false },
+      { name: "Banners", path: "/banners", icon: <LuImage />, superOnly: false },
       { name: "Settings", path: "/settings", icon: <LuSettings />, superOnly: true },
     ];
     return base.filter((item) => !item.superOnly || isSuperAdmin);

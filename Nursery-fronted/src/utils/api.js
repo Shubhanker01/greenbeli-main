@@ -12,6 +12,11 @@ export const getLatestCategoriesApi = async (signal) => {
   return response.data; // Returns the array of categories
 };
 
+export const getBannersApi = async (signal) => {
+  const response = await axiosApi.get('/banners', { signal });
+  return response.data;
+};
+
 export function setToken(token) {
   if (token) localStorage.setItem("nursery_user_token", token);
   else localStorage.removeItem("nursery_user_token");
