@@ -84,7 +84,7 @@ function CategoryHighlight() {
                                 <Reveal key={cat._id || cat.slug} effect='card' className="h-full">
                                     {/* Figma card: no background, border or padding. Photo on top, text underneath. */}
                                     <Link
-                                        to={`/category/${cat.slug}`}
+                                        to={`/category/${cat.slug || cat._id}`}
                                         className="group block touch-active"
                                     >
                                         <div className="relative aspect-[8/9] sm:aspect-square overflow-hidden rounded-md bg-emerald-100/60">
@@ -118,13 +118,12 @@ function CategoryHighlight() {
                             ))}
                         </RevealGroup>
 
-                        {/* View-all link, bottom right of the panel */}
-                        <div className="mt-8 sm:mt-12 flex justify-center sm:justify-end">
+                        <div className="mt-8 sm:mt-12 flex justify-center">
                             <Link
-                                to="/products"
+                                to="/categories"
                                 className="group inline-flex items-center gap-2 rounded-full bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-bold px-5 py-2.5 sm:px-6 sm:py-3 shadow-lg shadow-emerald-900/20 transition touch-active"
                             >
-                                View Entire Shop Catalog
+                                Explore Categories
                                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                             </Link>
                         </div>

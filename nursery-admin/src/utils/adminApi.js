@@ -133,6 +133,18 @@ export async function createCategoryApi(categoryData) {
 }
 
 export async function updateCategoryApi(id, categoryData) {
+  if (categoryData instanceof FormData) {
+    const res = await fetch(`${BASE_URL}/categories/${id}`, {
+      method: "PUT",
+      credentials: "include",
+      body: categoryData,
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data?.message || `Category update failed with status ${res.status}`);
+    }
+    return data;
+  }
   return await adminFetch(`/categories/${id}`, {
     method: "PUT",
     body: JSON.stringify(categoryData),

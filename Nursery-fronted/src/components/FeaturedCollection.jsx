@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import PlantCard from './PlantCard';
 import { Reveal, RevealGroup } from './Reveal';
 import axiosApi from '../lib/axios'; // Adjust path to your axios instance
@@ -152,6 +152,18 @@ function FeaturedCollection() {
                             </Reveal>
                         ))}
                     </RevealGroup>
+                )}
+
+                {!loading && (
+                    <div className="mt-8 sm:mt-12 flex justify-center">
+                        <Link
+                            to="/products"
+                            className="group inline-flex items-center gap-2 rounded-full bg-emerald-800 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-emerald-900/20 transition hover:bg-emerald-900 touch-active sm:px-6 sm:py-3 sm:text-sm"
+                        >
+                            View Entire Shopping Catalog
+                            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                        </Link>
+                    </div>
                 )}
             </section>
         </div>

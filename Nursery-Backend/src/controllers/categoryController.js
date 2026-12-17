@@ -1,7 +1,11 @@
 const mongoose = require("mongoose");
 const Category = require("../models/Categories");
 const asyncHandler = require("../utils/asyncHandler");
-const { uploadImage, deleteImages } = require("../utils/supabaseStorage");
+const {
+  uploadImage,
+  deleteImages,
+  pathFromPublicUrl,
+} = require("../utils/supabaseStorage");
 
 function createCategorySlug(name) {
   return name
@@ -20,6 +24,33 @@ const pickDefined = (obj) => {
   });
   return out;
 };
+
+function normalizeGalleryUrls(value) {
+  let urls = value;
+  if (typeof urls === "string") {
+    const trimmed = urls.trim();
+    if (!trimmed) return [];
+    if (trimmed.startsWith("[")) {
+      try {
+        urls = JSON.parse(trimmed);
+      } catch {
+        const err = new Error("galleryUrls must be a valid array of URLs");
+        err.statusCode = 400;
+        throw err;
+      }
+    } else {
+      urls = [trimmed];
+    }
+  }
+
+  if (!Array.isArray(urls) || urls.some((url) => typeof url !== "string")) {
+    const err = new Error("galleryUrls must be an array of URLs");
+    err.statusCode = 400;
+    throw err;
+  }
+
+  return urls.map((url) => url.trim()).filter(Boolean);
+}
 
 
 const getLatestCategories = asyncHandler(async (req, res) => {
@@ -104,6 +135,7 @@ const createCategory = asyncHandler(async (req, res) => {
     plantSegment,
     parentCategory,
     imageUrl,
+    galleryUrls,
     iconKey,
     sortOrder,
     metaTitle,
@@ -152,6 +184,7 @@ const createCategory = asyncHandler(async (req, res) => {
       plantSegment: plantSegment === undefined ? "" : String(plantSegment),
       parentCategory: parentCategory || null,
       imageUrl: uploadedImage?.url || (imageUrl === undefined ? "" : String(imageUrl).trim()),
+      galleryUrls: galleryUrls === undefined ? [] : normalizeGalleryUrls(galleryUrls),
       iconKey: iconKey === undefined ? "" : String(iconKey).trim(),
       sortOrder: sortOrder === undefined ? 0 : Number(sortOrder),
       isActive: isActive === undefined ? true : Boolean(isActive),
@@ -192,8 +225,10 @@ const updateCategory = asyncHandler(async (req, res) => {
     kind,
     plantSegment,
     parentCategory,
+    imageUrl,
     coverImage,
     coverImages,
+    galleryUrls,
     iconKey,
     sortOrder,
     metaTitle,
@@ -251,8 +286,11 @@ const updateCategory = asyncHandler(async (req, res) => {
         : parentCategory === null || parentCategory === ""
           ? null
           : String(parentCategory),
+    imageUrl: imageUrl === undefined ? undefined : String(imageUrl).trim(),
     coverImages: resolvedCoverImages,
     coverImage: resolvedCoverImage,
+    galleryUrls:
+      galleryUrls === undefined ? undefined : normalizeGalleryUrls(galleryUrls),
     iconKey: iconKey === undefined ? undefined : String(iconKey).trim(),
     sortOrder: sortOrder === undefined ? undefined : Number(sortOrder),
     isActive: isActive === undefined ? undefined : Boolean(isActive),
@@ -262,8 +300,23 @@ const updateCategory = asyncHandler(async (req, res) => {
     metaKeywords,
   });
 
+  const uploadedImage = req.file
+    ? await uploadImage(req.file, { folder: "categories" })
+    : null;
+  const previousImagePath = uploadedImage
+    ? pathFromPublicUrl(cat.imageUrl)
+    : null;
+  if (uploadedImage) update.imageUrl = uploadedImage.url;
+
   Object.assign(cat, update);
-  await cat.save();
+  try {
+    await cat.save();
+  } catch (err) {
+    if (uploadedImage) await deleteImages([uploadedImage.path]);
+    throw err;
+  }
+
+  if (previousImagePath) await deleteImages([previousImagePath]);
 
   const updated = await Category.findById(id).populate(
     "parentCategory",

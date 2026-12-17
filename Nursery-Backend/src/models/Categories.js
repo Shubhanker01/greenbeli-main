@@ -73,7 +73,11 @@ const categorySchema = new mongoose.Schema(
       type: String,
       default: "",
       trim: true
-    }
+    },
+    galleryUrls: {
+      type: [String],
+      default: [],
+    },
   },
   { timestamps: true }
 );

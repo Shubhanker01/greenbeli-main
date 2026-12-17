@@ -63,6 +63,21 @@ export default function Categories() {
                 <div>
                   <h3 className="serif-font font-bold text-slate-900 text-base">{cat.name}</h3>
                   <p className="text-[11px] text-slate-500 line-clamp-2 mt-0.5">{cat.description || "Botanical category"}</p>
+                  {Array.isArray(cat.galleryUrls) && cat.galleryUrls.length > 0 && (
+                    <div className="mt-2 flex items-center gap-1.5">
+                      {cat.galleryUrls.slice(0, 3).map((url, index) => (
+                        <img
+                          key={`${url}-${index}`}
+                          src={url}
+                          alt={`${cat.name} gallery ${index + 1}`}
+                          className="h-8 w-8 rounded-lg object-cover bg-emerald-50"
+                        />
+                      ))}
+                      <span className="text-[10px] text-slate-500">
+                        {cat.galleryUrls.length} gallery {cat.galleryUrls.length === 1 ? "image" : "images"}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex items-center justify-between pt-3 mt-2 border-t border-slate-100">

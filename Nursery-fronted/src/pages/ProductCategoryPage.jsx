@@ -7,6 +7,8 @@ import { getCategories, getProductsPaginated, resolveImageUrl } from "../utils/a
 
 const PAGE_SIZE = 100;
 const GREEN = "#1f4a34";
+const FALLBACK_CATEGORY_IMAGE =
+  "https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=800&q=80";
 
 const GRID =
   "grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4";
@@ -31,9 +33,11 @@ export default function ProductCategoryPage({ category }) {
   const [categoryInfo, setCategoryInfo] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [descriptionExpanded, setDescriptionExpanded] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
+    setDescriptionExpanded(false);
 
     async function loadCategoryData() {
       setLoading(true);
@@ -97,6 +101,22 @@ export default function ProductCategoryPage({ category }) {
   const categoryTitle = getCategoryTitle(info, targetCategory);
   // `image` is the field the homepage category cards use, so it is checked as well
   const categoryImage = info?.imageUrl || info?.coverImage || info?.image;
+  const heroImage = categoryImage || FALLBACK_CATEGORY_IMAGE;
+  const description =
+    info?.description ||
+    `Explore our ${categoryTitle.toLowerCase()} collection, selected to bring more life and greenery into your space.`;
+  const descriptionWords = description.trim().split(/\s+/).filter(Boolean);
+  const hasLongDescription = descriptionWords.length > 50;
+  const visibleDescription =
+    hasLongDescription && !descriptionExpanded
+      ? `${descriptionWords.slice(0, 50).join(" ")}…`
+      : description;
+  const configuredGalleryImages = Array.isArray(info?.galleryUrls)
+    ? info.galleryUrls.filter((url) => typeof url === "string" && url.trim())
+    : [];
+  const galleryImages = configuredGalleryImages.length
+    ? configuredGalleryImages
+    : [categoryImage || FALLBACK_CATEGORY_IMAGE];
   const countLabel = `${products.length} ${products.length === 1 ? "plant" : "plants"}`;
   console.log(products)
   return (
@@ -109,10 +129,8 @@ export default function ProductCategoryPage({ category }) {
           <ArrowLeft className="h-4 w-4" /> All plants
         </Link>
 
-        {/* Heading + Image + Description in a flex row */}
-        <Reveal className="flex flex-col gap-6 sm:gap-8 lg:flex-row lg:items-start lg:gap-12">
-          {/* Left: eyebrow + title */}
-          <div className="space-y-3 sm:space-y-4 lg:flex-1">
+        <Reveal className="space-y-6 sm:space-y-8">
+          <div className="space-y-3 sm:space-y-4">
             <p
               style={{ color: GREEN }}
               className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] sm:text-sm"
@@ -126,10 +144,6 @@ export default function ProductCategoryPage({ category }) {
             >
               {categoryTitle}
             </h1>
-            <p className="max-w-lg text-base leading-relaxed text-stone-600 sm:text-lg">
-              {info?.description ||
-                `Explore our ${categoryTitle.toLowerCase()} collection, selected to bring more life and greenery into your space.`}
-            </p>
             {products.length > 0 && (
               <span className="inline-block rounded-full bg-emerald-100 px-4 py-1.5 text-sm font-semibold text-[#1f4a34]">
                 {countLabel} in this collection
@@ -137,25 +151,61 @@ export default function ProductCategoryPage({ category }) {
             )}
           </div>
 
-          {/* Right: smaller category image */}
-          {loading ? (
-            <div className="h-56 w-full animate-pulse rounded-tl-[4rem] rounded-tr-md rounded-b-md bg-emerald-100/60 sm:h-72 lg:h-80 lg:w-80 lg:shrink-0 xl:w-96" />
-          ) : (
-            categoryImage && (
-              <div className="group relative h-56 w-full overflow-hidden rounded-tl-[4rem] rounded-tr-md rounded-b-md bg-emerald-100/60 shadow-lg shadow-emerald-950/10 sm:h-72 lg:h-80 lg:w-80 lg:shrink-0 xl:w-96">
+          <div className="group relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-emerald-100/60 shadow-lg shadow-emerald-950/10 sm:aspect-[2/1] lg:aspect-[2.4/1]">
+            <img
+              src={resolveImageUrl(heroImage)}
+              alt={`${categoryTitle} collection`}
+              fetchPriority="high"
+              className="h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/25 to-transparent"
+            />
+          </div>
+
+          <div className="mx-auto max-w-5xl text-center">
+            <p className="text-base leading-relaxed text-stone-600 sm:text-lg">
+              {visibleDescription}
+            </p>
+            {hasLongDescription && (
+              <button
+                type="button"
+                aria-expanded={descriptionExpanded}
+                onClick={() => setDescriptionExpanded((expanded) => !expanded)}
+                className="mt-2 text-sm font-semibold text-[#1f4a34] underline underline-offset-4 hover:text-emerald-700"
+              >
+                {descriptionExpanded ? "Read less" : "Read more"}
+              </button>
+            )}
+          </div>
+        </Reveal>
+
+        <section className="mt-12 sm:mt-16" aria-label={`${categoryTitle} gallery`}>
+          <div className="mb-5 border-b border-stone-300/80 pb-4">
+            <h2
+              style={{ color: GREEN }}
+              className="serif-font text-2xl font-semibold sm:text-3xl"
+            >
+              {categoryTitle} Gallery
+            </h2>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+            {galleryImages.map((url, index) => (
+              <div
+                key={`${url}-${index}`}
+                className="aspect-square overflow-hidden rounded-xl bg-emerald-100/60"
+              >
                 <img
-                  src={resolveImageUrl(categoryImage)}
-                  alt={`${categoryTitle} collection`}
-                  className="h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/25 to-transparent"
+                  src={resolveImageUrl(url)}
+                  alt={`${categoryTitle} gallery ${index + 1}`}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
                 />
               </div>
-            )
-          )}
-        </Reveal>
+            ))}
+          </div>
+        </section>
 
         {/* Products */}
         <div className="mt-12 sm:mt-16">

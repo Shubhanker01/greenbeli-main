@@ -1,14 +1,18 @@
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 
-import PlantQuiz from "../components/PlantQuiz";
 import { submitTestimonial } from "../utils/api";
 import Hero from "../components/Hero";
 import BannerScroller from "../components/BannerScroller";
-import CategoryHighlight from "../components/CategoryHighlight";
-import FeaturedCollection from "../components/FeaturedCollection";
 import BotanicalSection from "../components/BotanicalSection";
-import TestimonialsSection, { TestimonialModal } from "../components/TestimonialsSection";
-import LeafClusters from "../components/LeafClusters";
+
+const LeafClusters = lazy(() => import("../components/LeafClusters"));
+const CategoryHighlight = lazy(() => import("../components/CategoryHighlight"));
+const FeaturedCollection = lazy(() => import("../components/FeaturedCollection"));
+const PlantQuiz = lazy(() => import("../components/PlantQuiz"));
+const TestimonialsSection = lazy(() => import("../components/TestimonialsSection"));
+const TestimonialModal = lazy(() =>
+  import("../components/TestimonialsSection").then((m) => ({ default: m.TestimonialModal }))
+);
 
 export default function Home() {
   const [isTestimonialModalOpen, setIsTestimonialModalOpen] = useState(false);
@@ -57,41 +61,55 @@ export default function Home() {
 
   return (
     <div className="relative space-y-16 overflow-hidden bg-cream pb-20 sm:space-y-24 sm:pb-24">
-      <LeafClusters />
+      <Suspense fallback={null}>
+        <LeafClusters />
+      </Suspense>
 
       <div className="relative z-10 space-y-16 sm:space-y-24">
         <div>
           <BannerScroller />
           <Hero />
         </div>
-        <CategoryHighlight />
-        <FeaturedCollection />
+        <Suspense fallback={null}>
+          <CategoryHighlight />
+        </Suspense>
+        <Suspense fallback={null}>
+          <FeaturedCollection />
+        </Suspense>
 
         <section id="plant-quiz" className="relative z-10 mx-auto w-full max-w-7xl min-w-0 px-3 sm:px-8">
-          <PlantQuiz />
+          <Suspense fallback={null}>
+            <PlantQuiz />
+          </Suspense>
         </section>
 
         <BotanicalSection />
 
-        <TestimonialsSection onShare={() => setIsTestimonialModalOpen(true)} />
+        <Suspense fallback={null}>
+          <TestimonialsSection onShare={() => setIsTestimonialModalOpen(true)} />
+        </Suspense>
 
-        <TestimonialModal
-          open={isTestimonialModalOpen}
-          onClose={() => setIsTestimonialModalOpen(false)}
-          reviewSuccess={reviewSuccess}
-          reviewSubmitting={reviewSubmitting}
-          handleTestimonialSubmit={handleTestimonialSubmit}
-          reviewName={reviewName}
-          setReviewName={setReviewName}
-          reviewRole={reviewRole}
-          setReviewRole={setReviewRole}
-          reviewCity={reviewCity}
-          setReviewCity={setReviewCity}
-          reviewRating={reviewRating}
-          setReviewRating={setReviewRating}
-          reviewComment={reviewComment}
-          setReviewComment={setReviewComment}
-        />
+        {isTestimonialModalOpen && (
+          <Suspense fallback={null}>
+            <TestimonialModal
+              open={isTestimonialModalOpen}
+              onClose={() => setIsTestimonialModalOpen(false)}
+              reviewSuccess={reviewSuccess}
+              reviewSubmitting={reviewSubmitting}
+              handleTestimonialSubmit={handleTestimonialSubmit}
+              reviewName={reviewName}
+              setReviewName={setReviewName}
+              reviewRole={reviewRole}
+              setReviewRole={setReviewRole}
+              reviewCity={reviewCity}
+              setReviewCity={setReviewCity}
+              reviewRating={reviewRating}
+              setReviewRating={setReviewRating}
+              reviewComment={reviewComment}
+              setReviewComment={setReviewComment}
+            />
+          </Suspense>
+        )}
       </div>
     </div>
   );

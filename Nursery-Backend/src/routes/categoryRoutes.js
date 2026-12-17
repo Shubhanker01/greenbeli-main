@@ -23,7 +23,7 @@ router.get("/slug/:slug", getCategoryBySlug);
 router.get("/:id", getCategoryById);
 
 router.post("/", requireAuth, categoryUpload.single("image"), createCategory);
-router.put("/:id", requireAuth, updateCategory);
+router.put("/:id", requireAuth, categoryUpload.single("image"), updateCategory);
 router.delete("/:id", requireAuth, deleteCategory);
 
 module.exports = router;

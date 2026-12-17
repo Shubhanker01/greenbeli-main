@@ -13,6 +13,7 @@ import ScrollToTopButton from "./components/ScrollToTopButton";
 // Lazy load route pages for code splitting and faster initial load
 const Home = lazy(() => import("./pages/Home"));
 const Products = lazy(() => import("./pages/Products"));
+const CategoriesPage = lazy(() => import("./pages/CategoriesPage"));
 const SingleProduct = lazy(() => import("./pages/SingleProduct"));
 const ProductCategoryPage = lazy(() => import("./pages/ProductCategoryPage"));
 const ProductCategoryRoute = lazy(() => import("./pages/ProductCategoryRoute"));
@@ -58,6 +59,7 @@ export default function App() {
                 <Routes>
                   <Route path="/" element={<Home />} />
                   <Route path="/products" element={<Products />} />
+                  <Route path="/categories" element={<CategoriesPage />} />
                   <Route path="/products/:slug" element={<SingleProduct />} />
                   <Route path="/product/:id" element={<SingleProduct />} />
                   <Route path="/category/:slug" element={<ProductCategoryPage />} />
