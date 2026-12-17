@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { 
   ShoppingBag, 
   Trash2, 
@@ -17,7 +17,6 @@ import { useSystemSettings } from "../context/SystemSettingsContext";
 import { createOrderApi } from "../utils/api";
 
 export default function Cart() {
-  const navigate = useNavigate();
   const {
     cartItems,
     updateQuantity,
@@ -26,6 +25,9 @@ export default function Cart() {
     subtotal,
     cartSyncing,
     cartSyncError,
+    cartNotice,
+    setCartNotice,
+    getAvailableStock,
     retryCartSync,
   } = useCart();
   const { user } = useAuth();
@@ -100,7 +102,7 @@ export default function Cart() {
       setCheckoutError(
         err.status === 401 || err.status === 403
           ? "You must be logged in to place your order."
-          : "Unable to place your order. Please try again."
+          : err.message || "Unable to place your order. Please try again."
       );
     }
   };
@@ -176,6 +178,15 @@ export default function Cart() {
         </div>
       )}
 
+      {cartNotice && (
+        <div role="alert" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+          <span>{cartNotice}</span>
+          <button type="button" onClick={() => setCartNotice("")} className="font-bold underline">
+            Dismiss
+          </button>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
         
         {/* Left Column: Cart Items & Shipping Form */}
@@ -188,7 +199,10 @@ export default function Cart() {
             </h2>
 
             <div className="space-y-4">
-              {cartItems.map((item) => (
+              {cartItems.map((item) => {
+                const maxStock = getAvailableStock(item);
+                const atMaxStock = Number.isFinite(maxStock) && item.quantity >= maxStock;
+                return (
                 <div
                   key={item._id}
                   className="flex gap-4 p-4 rounded-2xl border border-slate-100 bg-white hover:border-emerald-200 transition"
@@ -223,19 +237,29 @@ export default function Cart() {
                         <span className="text-xs font-bold text-slate-900 w-5 text-center">{item.quantity}</span>
                         <button
                           onClick={() => updateQuantity(item._id, item.quantity + 1)}
-                          className="text-slate-500 hover:text-emerald-800"
+                          disabled={atMaxStock}
+                          title={atMaxStock ? `Only ${maxStock} available in stock` : "Increase quantity"}
+                          className="text-slate-500 hover:text-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
                       </div>
 
-                      <span className="text-sm font-extrabold text-slate-900">
-                        ₹{item.price * item.quantity}
-                      </span>
+                      <div className="text-right">
+                        <span className="text-sm font-extrabold text-slate-900">
+                          ₹{item.price * item.quantity}
+                        </span>
+                        {atMaxStock && (
+                          <p className="text-[11px] font-semibold text-amber-700">
+                            Max stock ({maxStock})
+                          </p>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 

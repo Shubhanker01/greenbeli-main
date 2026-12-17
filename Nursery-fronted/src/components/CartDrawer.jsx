@@ -6,7 +6,18 @@ import { useSystemSettings } from "../context/SystemSettingsContext";
 
 export default function CartDrawer() {
   const navigate = useNavigate();
-  const { cartItems, updateQuantity, removeFromCart, totalItems, subtotal, isCartOpen, setIsCartOpen } = useCart();
+  const {
+    cartItems,
+    updateQuantity,
+    removeFromCart,
+    totalItems,
+    subtotal,
+    isCartOpen,
+    setIsCartOpen,
+    cartNotice,
+    setCartNotice,
+    getAvailableStock,
+  } = useCart();
   const { state: storeSettings } = useSystemSettings();
 
   if (!isCartOpen) return null;
@@ -48,6 +59,23 @@ export default function CartDrawer() {
 
           {/* Cart Items List */}
           <div className="flex-1 overflow-y-auto p-6 space-y-4">
+            {cartNotice && (
+              <div
+                role="alert"
+                className="flex items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800"
+              >
+                <span>{cartNotice}</span>
+                <button
+                  type="button"
+                  onClick={() => setCartNotice("")}
+                  className="font-bold text-amber-900 hover:underline"
+                  aria-label="Dismiss notice"
+                >
+                  ×
+                </button>
+              </div>
+            )}
+
             {cartItems.length === 0 ? (
               <div className="text-center py-16 space-y-4">
                 <div className="w-20 h-20 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
@@ -68,7 +96,10 @@ export default function CartDrawer() {
                 </button>
               </div>
             ) : (
-              cartItems.map((item) => (
+              cartItems.map((item) => {
+                const maxStock = getAvailableStock(item);
+                const atMaxStock = Number.isFinite(maxStock) && item.quantity >= maxStock;
+                return (
                 <div
                   key={item._id}
                   className="flex gap-4 p-3 rounded-2xl border border-slate-100 bg-white hover:border-emerald-200 transition shadow-sm"
@@ -105,20 +136,30 @@ export default function CartDrawer() {
                         <span className="text-xs font-bold text-slate-800 w-4 text-center">{item.quantity}</span>
                         <button
                           onClick={() => updateQuantity(item._id, item.quantity + 1)}
-                          className="text-slate-500 hover:text-emerald-800 p-0.5"
+                          disabled={atMaxStock}
+                          title={atMaxStock ? `Only ${maxStock} available in stock` : "Increase quantity"}
+                          className="text-slate-500 hover:text-emerald-800 p-0.5 disabled:opacity-40 disabled:cursor-not-allowed"
                           aria-label="Increase quantity"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
                       </div>
 
-                      <span className="text-xs font-extrabold text-slate-900">
-                        ₹{item.price * item.quantity}
-                      </span>
+                      <div className="text-right">
+                        <span className="text-xs font-extrabold text-slate-900">
+                          ₹{item.price * item.quantity}
+                        </span>
+                        {atMaxStock && (
+                          <p className="text-[10px] font-semibold text-amber-700">
+                            Max stock ({maxStock})
+                          </p>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
-              ))
+                );
+              })
             )}
           </div>
 

@@ -14,7 +14,6 @@ export default function PlantCard({ product, variant = "default" }) {
   const toggleWishlist = cartContext?.toggleWishlist;
   const isInWishlist = cartContext?.isInWishlist;
   const [isAdded, setIsAdded] = useState(false);
-
   const isLiked = isInWishlist && product._id ? Boolean(isInWishlist(product._id)) : false;
   const rawImageUrl = product.images?.[0] || product.image || "https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=600&q=80";
   const imageProps = getResponsiveImageProps(rawImageUrl, {
@@ -178,8 +177,8 @@ export default function PlantCard({ product, variant = "default" }) {
         <button
           onClick={handleWishlistToggle}
           className={`absolute top-2.5 right-2.5 sm:top-4 sm:right-4 p-2 sm:p-2.5 rounded-full backdrop-blur-md transition-all shadow-xs z-10 ${isLiked
-              ? "bg-rose-500 text-white shadow-rose-500/40 scale-110"
-              : "bg-white/80 text-slate-600 hover:bg-white hover:text-rose-500"
+            ? "bg-rose-500 text-white shadow-rose-500/40 scale-110"
+            : "bg-white/80 text-slate-600 hover:bg-white hover:text-rose-500"
             }`}
           title="Wishlist"
         >
@@ -248,8 +247,8 @@ export default function PlantCard({ product, variant = "default" }) {
             onClick={handleAddToCart}
             disabled={isAdded}
             className={`px-3.5 py-2 sm:px-6 sm:py-3.5 rounded-xl sm:rounded-2xl text-sm sm:text-base font-bold transition flex items-center gap-1.5 shadow-xs sm:shadow-md ${isAdded
-                ? "bg-emerald-600 text-white"
-                : "bg-emerald-900 hover:bg-emerald-800 text-white hover:shadow-emerald-900/20"
+              ? "bg-emerald-600 text-white"
+              : "bg-emerald-900 hover:bg-emerald-800 text-white hover:shadow-emerald-900/20"
               }`}
           >
             {isAdded ? (

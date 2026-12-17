@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { 
-  Star, 
-  Heart, 
-  MessageCircle, 
-  ShieldCheck, 
-  Sun, 
-  Droplets, 
+import {
+  Star,
+  Heart,
+  MessageCircle,
+  ShieldCheck,
+  Sun,
+  Droplets,
   ArrowLeft,
   Truck,
   RotateCcw,
@@ -47,7 +47,6 @@ export default function SingleProduct() {
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-
   // Reviews state
   const [activeTab, setActiveTab] = useState("description");
   const [reviews, setReviews] = useState([]);
@@ -105,6 +104,22 @@ export default function SingleProduct() {
     }
     loadProductData();
   }, [productIdOrSlug]);
+  // console.log(product)
+  const addQuantity = (quantity) => {
+    if (quantity >= product?.stock) {
+      return;
+    }
+    else {
+      setQuantity(quantity => quantity + 1);
+    }
+  }
+
+  const removeQuantity = (quantity) => {
+    if (quantity <= 1) {
+      return;
+    }
+    setQuantity(quantity => quantity - 1);
+  }
 
   if (loading) {
     return (
@@ -185,8 +200,8 @@ export default function SingleProduct() {
     }
   };
 
-  const imagesList = product.images?.length > 0 
-    ? product.images 
+  const imagesList = product.images?.length > 0
+    ? product.images
     : [selectedImage || product.image || "https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=800&q=80"];
 
   const discountPercent = product.originalPrice && product.originalPrice > product.price
@@ -197,7 +212,7 @@ export default function SingleProduct() {
 
   return (
     <div className="bg-cream min-h-screen text-slate-800 pb-24 lg:pb-16">
-      
+
       {/* Top Breadcrumb Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8">
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm text-stone-500">
@@ -210,10 +225,10 @@ export default function SingleProduct() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 sm:py-10 space-y-16 sm:space-y-24">
-        
+
         {/* Main Product Presentation */}
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10 xl:gap-14">
-          
+
           {/* Left: Pure Minimalist Image Showcase */}
           <div className="space-y-4 w-full lg:w-[38%] lg:max-w-[460px] lg:shrink-0">
             <div className="relative aspect-square sm:aspect-[4/5] lg:aspect-[3/4] overflow-hidden rounded-md bg-emerald-50">
@@ -256,16 +271,15 @@ export default function SingleProduct() {
                   <button
                     key={idx}
                     onClick={() => setSelectedImage(img)}
-                    className={`relative w-20 h-20 sm:w-24 sm:h-24 rounded-md overflow-hidden bg-emerald-100/50 transition-all shrink-0 ${
-                      selectedImage === img 
-                        ? "ring-2 ring-[#1f4a34] scale-102 opacity-100" 
-                        : "opacity-60 hover:opacity-100"
-                    }`}
+                    className={`relative w-20 h-20 sm:w-24 sm:h-24 rounded-md overflow-hidden bg-emerald-100/50 transition-all shrink-0 ${selectedImage === img
+                      ? "ring-2 ring-[#1f4a34] scale-102 opacity-100"
+                      : "opacity-60 hover:opacity-100"
+                      }`}
                   >
-                    <img 
-                      src={resolveImageUrl(img)} 
-                      alt={`Thumbnail ${idx + 1}`} 
-                      className="w-full h-full object-cover" 
+                    <img
+                      src={resolveImageUrl(img)}
+                      alt={`Thumbnail ${idx + 1}`}
+                      className="w-full h-full object-cover"
                     />
                   </button>
                 ))}
@@ -275,7 +289,7 @@ export default function SingleProduct() {
 
           {/* Right: Typography, Botanical Details, Express Actions */}
           <div className="flex-1 space-y-6 sm:space-y-8 lg:py-2 lg:pl-4">
-            
+
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 <span style={{ color: GREEN }} className="text-xs sm:text-sm font-bold uppercase tracking-[0.18em]">
@@ -287,8 +301,8 @@ export default function SingleProduct() {
                 </span>
               </div>
 
-              <h1 
-                style={{ color: GREEN }} 
+              <h1
+                style={{ color: GREEN }}
                 className="serif-font text-3xl sm:text-5xl lg:text-[3.25rem] font-medium leading-[1.08] tracking-tight"
               >
                 {product.name}
@@ -360,7 +374,7 @@ export default function SingleProduct() {
                 <div className="flex items-center gap-3 border border-stone-300 rounded-md px-3.5 py-2 bg-white/80">
                   <button
                     type="button"
-                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                    onClick={() => { removeQuantity(quantity) }}
                     aria-label="Decrease quantity"
                     className="text-stone-500 hover:text-[#1f4a34] transition touch-active"
                   >
@@ -369,7 +383,7 @@ export default function SingleProduct() {
                   <span className="text-sm font-bold text-stone-900 w-8 text-center">{quantity}</span>
                   <button
                     type="button"
-                    onClick={() => setQuantity(quantity + 1)}
+                    onClick={() => { addQuantity(quantity) }}
                     aria-label="Increase quantity"
                     className="text-stone-500 hover:text-[#1f4a34] transition touch-active"
                   >
@@ -439,9 +453,8 @@ export default function SingleProduct() {
             <button
               onClick={() => setActiveTab("description")}
               style={activeTab === "description" ? { color: GREEN } : {}}
-              className={`pb-4 text-base sm:text-lg font-bold transition whitespace-nowrap relative ${
-                activeTab === "description" ? "text-[#1f4a34]" : "text-stone-400 hover:text-stone-700"
-              }`}
+              className={`pb-4 text-base sm:text-lg font-bold transition whitespace-nowrap relative ${activeTab === "description" ? "text-[#1f4a34]" : "text-stone-400 hover:text-stone-700"
+                }`}
             >
               Botanical Care & Specs
               {activeTab === "description" && (
@@ -452,9 +465,8 @@ export default function SingleProduct() {
             <button
               onClick={() => setActiveTab("reviews")}
               style={activeTab === "reviews" ? { color: GREEN } : {}}
-              className={`pb-4 text-base sm:text-lg font-bold transition whitespace-nowrap relative ${
-                activeTab === "reviews" ? "text-[#1f4a34]" : "text-stone-400 hover:text-stone-700"
-              }`}
+              className={`pb-4 text-base sm:text-lg font-bold transition whitespace-nowrap relative ${activeTab === "reviews" ? "text-[#1f4a34]" : "text-stone-400 hover:text-stone-700"
+                }`}
             >
               Customer Reviews ({reviews.length})
               {activeTab === "reviews" && (

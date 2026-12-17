@@ -22,6 +22,16 @@ function readStoredArray(key) {
   }
 }
 
+function getAvailableStock(productOrItem) {
+  const product = productOrItem?.product || productOrItem;
+  if (!product) return Infinity;
+  if (product.stockStatus === "out_of_stock") return 0;
+  if (typeof product.stock === "number" && Number.isFinite(product.stock)) {
+    return Math.max(0, product.stock);
+  }
+  return Infinity;
+}
+
 function mapServerCart(cart) {
   const lines = Array.isArray(cart?.Products) ? cart.Products : [];
   return lines.map((item) => {
@@ -34,6 +44,7 @@ function mapServerCart(cart) {
       name: product.name || item.name || "Plant",
       price: product.price ?? item.price ?? 0,
       originalPrice: product.mrp || product.originalPrice || 0,
+      stock: product.stock,
       image: product.images?.[0] || product.image?.[0] || product.image || item.image ||
         "https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=600&q=80",
       quantity: item.quantity || 1,
@@ -78,6 +89,7 @@ export const CartProvider = ({ children }) => {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [cartSyncing, setCartSyncing] = useState(false);
   const [cartSyncError, setCartSyncError] = useState("");
+  const [cartNotice, setCartNotice] = useState("");
   const [syncAttempt, setSyncAttempt] = useState(0);
   const wasAuthenticated = useRef(false);
   const clearGuestCartAfterLogout = useRef(false);
@@ -163,13 +175,50 @@ export const CartProvider = ({ children }) => {
     setSyncAttempt((attempt) => attempt + 1);
   }, []);
 
+  const syncFromServerOnError = useCallback(async (err) => {
+    setCartNotice(err?.message || "Unable to update cart quantity.");
+    if (!isAuthenticated) return;
+    try {
+      const serverCart = await getUserCart();
+      setCartItems(mapServerCart(serverCart));
+    } catch {
+      // Keep current state if re-fetch fails
+    }
+  }, [isAuthenticated]);
+
   const addToCart = (product, quantity = 1) => {
+    const requested = Math.max(1, Number(quantity) || 1);
+    const maxStock = getAvailableStock(product);
+
+    if (maxStock <= 0) {
+      setCartNotice(`${product.name || "This item"} is currently out of stock.`);
+      setIsCartOpen(true);
+      return;
+    }
+
+    const existing = cartItems.find((item) => item._id === product._id);
+    const currentQty = existing ? existing.quantity : 0;
+    const nextQty = Math.min(maxStock, currentQty + requested);
+    const addedQty = nextQty - currentQty;
+
+    if (addedQty <= 0) {
+      setCartNotice(`Only ${maxStock} available in stock for ${product.name || "this item"}.`);
+      setIsCartOpen(true);
+      return;
+    }
+
+    if (nextQty < currentQty + requested) {
+      setCartNotice(`Only ${maxStock} available in stock for ${product.name || "this item"}.`);
+    } else {
+      setCartNotice("");
+    }
+
     setCartItems((prev) => {
-      const existing = prev.find((item) => item._id === product._id);
-      if (existing) {
+      const prevExisting = prev.find((item) => item._id === product._id);
+      if (prevExisting) {
         return prev.map((item) =>
           item._id === product._id
-            ? { ...item, quantity: item.quantity + quantity }
+            ? { ...item, product, stock: product.stock, quantity: Math.min(maxStock, item.quantity + requested) }
             : item
         );
       }
@@ -181,14 +230,15 @@ export const CartProvider = ({ children }) => {
           name: product.name,
           price: product.price,
           originalPrice: product.originalPrice,
-          image: product.images?.[0] || product.image || "https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=600&q=80",
-          quantity,
+          stock: product.stock,
+          image: product.images?.[0] || product.image?.[0] || product.image || "https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=600&q=80",
+          quantity: nextQty,
         },
       ];
     });
 
     if (isAuthenticated) {
-      addToCartApi(product._id, quantity).catch(() => {});
+      addToCartApi(product._id, addedQty).catch(syncFromServerOnError);
     }
 
     setIsCartOpen(true);
@@ -196,15 +246,31 @@ export const CartProvider = ({ children }) => {
 
   const updateQuantity = (productId, quantity) => {
     if (quantity <= 0) {
+      setCartNotice("");
       removeFromCart(productId);
       return;
     }
+
+    const existing = cartItems.find((item) => item._id === productId);
+    const maxStock = getAvailableStock(existing);
+    const nextQty = Math.min(maxStock, quantity);
+
+    if (quantity > maxStock) {
+      setCartNotice(`Only ${maxStock} available in stock for ${existing?.name || "this item"}.`);
+    } else {
+      setCartNotice("");
+    }
+
+    if (existing && existing.quantity === nextQty) {
+      return;
+    }
+
     setCartItems((prev) =>
-      prev.map((item) => (item._id === productId ? { ...item, quantity } : item))
+      prev.map((item) => (item._id === productId ? { ...item, quantity: nextQty } : item))
     );
 
     if (isAuthenticated) {
-      updateCartQuantityApi(productId, quantity).catch(() => {});
+      updateCartQuantityApi(productId, nextQty).catch(syncFromServerOnError);
     }
   };
 
@@ -250,6 +316,9 @@ export const CartProvider = ({ children }) => {
         setIsCartOpen,
         cartSyncing,
         cartSyncError,
+        cartNotice,
+        setCartNotice,
+        getAvailableStock,
         retryCartSync,
       }}
     >
@@ -258,4 +327,5 @@ export const CartProvider = ({ children }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useCart = () => useContext(CartContext);
